@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  db:
+    image: mariadb:11
+    platform: linux/arm64
+    container_name: mantenimiento_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mantenimiento
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:

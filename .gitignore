@@ -1,0 +1,53 @@
+# ========================
+# Gestión de Flotilla — .gitignore
+# ========================
+
+# Dependencias
+node_modules/
+.pnp
+.pnp.js
+
+# Entornos (NUNCA subir credenciales)
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Build outputs
+dist/
+build/
+.output/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+logs/
+
+# Prisma generated client
+backend/node_modules/
+
+# Sistema operativo
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+
+# IDE / Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Caché
+.cache/
+.parcel-cache/
+.turbo/
+
+# Vite
+frontend/.vite/
+
+# Misc
+*.tgz
+*.zip

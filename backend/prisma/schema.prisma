@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int           @id @default(autoincrement())
+  name        String
+  email       String        @unique
+  password    String
+  role        String        @default("user")
+  active      Boolean       @default(true)
+  vehicles    Vehicle[]
+  createdAt   DateTime      @default(now())
+}
+
+model Vehicle {
+  id                    Int           @id @default(autoincrement())
+  brand                 String
+  model                 String
+  year                  Int
+  mileage               Int
+  plate                 String        @unique
+  photo                 String?
+  userId                Int
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt             DateTime      @default(now())
+
+  // Campos adicionales
+  internalNumber        String?
+  vin                   String?       @unique
+  fuelType              String?
+  color                 String?
+  status                String        @default("ACTIVO")
+  notes                 String?       @db.Text
+
+  // Seguro vehicular
+  hasInsurance          Boolean       @default(false)
+  insuranceCompany      String?
+  policyNumber          String?
+  coverageType          String?
+  insuranceStartDate    DateTime?
+  insuranceEndDate      DateTime?
+  insuranceCost         Decimal?      @db.Decimal(10, 2)
+  insuranceContactName  String?
+  insuranceContactPhone String?
+  insuranceNotes        String?       @db.Text
+
+  Maintenance Maintenance[]
+}
+
+model Maintenance {
+  id                     Int      @id @default(autoincrement())
+  type                   String
+  mileage                Int
+  cost                   Float?
+  date                   DateTime @default(now())
+  vehicleId              Int
+  vehicle                Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  // Campos adicionales
+  category               String?
+  workshop               String?
+  invoiceNumber          String?
+  description            String?  @db.Text
+  parts                  String?  @db.Text
+  nextMaintenanceDate    DateTime?
+  nextMaintenanceMileage Int?
+  maintenanceStatus      String   @default("COMPLETADO")
+  observations           String?  @db.Text
+}
