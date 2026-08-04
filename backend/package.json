@@ -2,7 +2,8 @@
   "name": "fleet-backend",
   "type": "module",
   "scripts": {
-    "dev": "node src/server.js"
+    "dev": "node src/server.js",
+    "start": "node src/server.js"
   },
   "dependencies": {
     "@prisma/client": "^5.8.0",

@@ -1,0 +1,6 @@
+{
+  "name": "maintenance-app",
+  "version": "1.0.0",
+  "description": "Fleet maintenance management system",
+  "private": true
+}
