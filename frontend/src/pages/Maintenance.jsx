@@ -5,11 +5,13 @@ import ConfirmModal from '../components/ui/ConfirmModal';
 import StatusBadge from '../components/ui/StatusBadge';
 import EmptyState from '../components/ui/EmptyState';
 import PageHeader from '../components/layout/PageHeader';
+import { FormField, FormInput, FormSelect, FormTextarea } from '../components/ui/FormField';
 import api from '../services/api';
 import { Wrench, Plus, Edit2, Trash2, Search, Download } from 'lucide-react';
 
+// ── Constantes ───────────────────────────────────────────────────────────────
 const CATEGORIES = ['Preventivo', 'Correctivo', 'Verificación', 'Llantas', 'Frenos', 'Motor', 'Suspensión', 'Eléctrico', 'Carrocería', 'Seguro', 'Otro'];
-const STATUSES = ['PROGRAMADO', 'EN_PROCESO', 'COMPLETADO', 'CANCELADO'];
+const STATUSES   = ['PROGRAMADO', 'EN_PROCESO', 'COMPLETADO', 'CANCELADO'];
 const STATUS_LABELS = { PROGRAMADO: 'Programado', EN_PROCESO: 'En proceso', COMPLETADO: 'Completado', CANCELADO: 'Cancelado' };
 
 const emptyForm = {
@@ -18,25 +20,31 @@ const emptyForm = {
     nextMaintenanceDate: '', nextMaintenanceMileage: '', maintenanceStatus: 'COMPLETADO', observations: '',
 };
 
-function formatDate(d) { return d ? new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–'; }
-function formatCurrency(n) { return n ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0 }).format(n) : '–'; }
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function formatDate(d) {
+    return d ? new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–';
+}
+function formatCurrency(n) {
+    return n ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0 }).format(n) : '–';
+}
 function toInputDate(d) { return d ? new Date(d).toISOString().split('T')[0] : ''; }
 
+// ── Componente principal ─────────────────────────────────────────────────────
 export default function Maintenance() {
     const toast = useToast();
     const [maintenances, setMaintenances] = useState([]);
-    const [vehicles, setVehicles] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [showForm, setShowForm] = useState(false);
-    const [editingId, setEditingId] = useState(null);
-    const [formData, setFormData] = useState(emptyForm);
-    const [errors, setErrors] = useState({});
-    const [submitting, setSubmitting] = useState(false);
-    const [confirm, setConfirm] = useState(null);
-    const [search, setSearch] = useState('');
-    const [filterVehicle, setFilterVehicle] = useState('');
+    const [vehicles, setVehicles]         = useState([]);
+    const [loading, setLoading]           = useState(true);
+    const [showForm, setShowForm]         = useState(false);
+    const [editingId, setEditingId]       = useState(null);
+    const [formData, setFormData]         = useState(emptyForm);
+    const [errors, setErrors]             = useState({});
+    const [submitting, setSubmitting]     = useState(false);
+    const [confirm, setConfirm]           = useState(null);
+    const [search, setSearch]             = useState('');
+    const [filterVehicle, setFilterVehicle]   = useState('');
     const [filterCategory, setFilterCategory] = useState('');
-    const [filterStatus, setFilterStatus] = useState('');
+    const [filterStatus, setFilterStatus]     = useState('');
 
     useEffect(() => { fetchData(); }, []);
 
@@ -52,12 +60,15 @@ export default function Maintenance() {
 
     const validate = () => {
         const e = {};
-        if (!formData.vehicleId) e.vehicleId = 'Selecciona un vehículo.';
-        if (!formData.type.trim()) e.type = 'El tipo de mantenimiento es obligatorio.';
-        if (!formData.date) e.date = 'La fecha es obligatoria.';
-        if (formData.mileage === '' || formData.mileage === undefined) e.mileage = 'El kilometraje es obligatorio.';
-        else if (parseInt(formData.mileage) < 0) e.mileage = 'El kilometraje debe ser ≥ 0.';
-        if (formData.cost !== '' && parseFloat(formData.cost) < 0) e.cost = 'El costo debe ser ≥ 0.';
+        if (!formData.vehicleId)   e.vehicleId = 'Selecciona un vehículo.';
+        if (!formData.type.trim()) e.type      = 'El tipo de mantenimiento es obligatorio.';
+        if (!formData.date)        e.date      = 'La fecha es obligatoria.';
+        if (formData.mileage === '' || formData.mileage === undefined)
+            e.mileage = 'El kilometraje es obligatorio.';
+        else if (parseInt(formData.mileage) < 0)
+            e.mileage = 'El kilometraje debe ser ≥ 0.';
+        if (formData.cost !== '' && parseFloat(formData.cost) < 0)
+            e.cost = 'El costo debe ser ≥ 0.';
         setErrors(e);
         return Object.keys(e).length === 0;
     };
@@ -102,8 +113,8 @@ export default function Maintenance() {
             date: toInputDate(m.date), mileage: m.mileage ?? '', cost: m.cost ?? '',
             workshop: m.workshop || '', invoiceNumber: m.invoiceNumber || '',
             description: m.description || '', parts: m.parts || '',
-            nextMaintenanceDate: toInputDate(m.nextMaintenanceDate),
-            nextMaintenanceMileage: m.nextMaintenanceMileage ?? '',
+            nextMaintenanceDate:     toInputDate(m.nextMaintenanceDate),
+            nextMaintenanceMileage:  m.nextMaintenanceMileage ?? '',
             maintenanceStatus: m.maintenanceStatus || 'COMPLETADO',
             observations: m.observations || '',
         });
@@ -116,10 +127,10 @@ export default function Maintenance() {
 
     const filtered = maintenances.filter(m => {
         const q = search.toLowerCase();
-        const matchSearch = !q || m.type?.toLowerCase().includes(q) || m.vehicle?.brand?.toLowerCase().includes(q) || m.vehicle?.plate?.toLowerCase().includes(q) || m.workshop?.toLowerCase().includes(q);
-        const matchVehicle = !filterVehicle || String(m.vehicleId) === String(filterVehicle);
+        const matchSearch   = !q || m.type?.toLowerCase().includes(q) || m.vehicle?.brand?.toLowerCase().includes(q) || m.vehicle?.plate?.toLowerCase().includes(q) || m.workshop?.toLowerCase().includes(q);
+        const matchVehicle  = !filterVehicle  || String(m.vehicleId) === String(filterVehicle);
         const matchCategory = !filterCategory || m.category === filterCategory;
-        const matchStatus = !filterStatus || m.maintenanceStatus === filterStatus;
+        const matchStatus   = !filterStatus   || m.maintenanceStatus === filterStatus;
         return matchSearch && matchVehicle && matchCategory && matchStatus;
     });
 
@@ -134,20 +145,13 @@ export default function Maintenance() {
                 m.cost || '', m.workshop || '', STATUS_LABELS[m.maintenanceStatus] || m.maintenanceStatus,
             ]),
         ];
-        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const csv  = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
         const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `mantenimientos_${new Date().toISOString().split('T')[0]}.csv`;
+        const url  = URL.createObjectURL(blob);
+        const a    = document.createElement('a');
+        a.href = url; a.download = `mantenimientos_${new Date().toISOString().split('T')[0]}.csv`;
         a.click(); URL.revokeObjectURL(url);
     };
-
-    const FormField = ({ id, label, required, error, children }) => (
-        <div className="form-group">
-            <label htmlFor={id} className="form-label">{label}{required && <span className="required"> *</span>}</label>
-            {children}
-            {error && <span className="form-error" role="alert"><span>{error}</span></span>}
-        </div>
-    );
 
     return (
         <div className="app-layout">
@@ -161,6 +165,7 @@ export default function Maintenance() {
                     onAction={() => { setShowForm(true); setEditingId(null); setFormData(emptyForm); setErrors({}); }}
                 />
 
+                {/* ── Formulario ─────────────────────────────────────────── */}
                 {showForm && (
                     <div className="card mb-6">
                         <div className="card-header">
@@ -171,62 +176,61 @@ export default function Maintenance() {
                             <form onSubmit={handleSubmit} noValidate>
                                 <div className="form-grid-2" style={{ marginBottom: 'var(--space-4)' }}>
                                     <FormField id="vehicleId" label="Vehículo" required error={errors.vehicleId}>
-                                        <select id="vehicleId" name="vehicleId" className={`form-control${errors.vehicleId ? ' error' : ''}`} value={formData.vehicleId} onChange={setF}>
+                                        <FormSelect id="vehicleId" name="vehicleId" value={formData.vehicleId} onChange={setF} error={errors.vehicleId}>
                                             <option value="">Seleccionar vehículo...</option>
                                             {vehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} — {v.plate}</option>)}
-                                        </select>
+                                        </FormSelect>
                                     </FormField>
                                     <FormField id="type" label="Tipo de mantenimiento" required error={errors.type}>
-                                        <input id="type" name="type" className={`form-control${errors.type ? ' error' : ''}`} value={formData.type} onChange={setF} placeholder="Ej: Cambio de aceite" />
+                                        <FormInput id="type" name="type" value={formData.type} onChange={setF} placeholder="Ej: Cambio de aceite" error={errors.type} />
                                     </FormField>
                                     <FormField id="category" label="Categoría" error={errors.category}>
-                                        <select id="category" name="category" className="form-control" value={formData.category} onChange={setF}>
+                                        <FormSelect id="category" name="category" value={formData.category} onChange={setF}>
                                             <option value="">Sin categoría</option>
                                             {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                                        </select>
+                                        </FormSelect>
                                     </FormField>
                                     <FormField id="maintenanceStatus" label="Estado" error={errors.maintenanceStatus}>
-                                        <select id="maintenanceStatus" name="maintenanceStatus" className="form-control" value={formData.maintenanceStatus} onChange={setF}>
+                                        <FormSelect id="maintenanceStatus" name="maintenanceStatus" value={formData.maintenanceStatus} onChange={setF}>
                                             {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-                                        </select>
+                                        </FormSelect>
                                     </FormField>
                                     <FormField id="date" label="Fecha del servicio" required error={errors.date}>
-                                        <input id="date" name="date" type="date" className={`form-control${errors.date ? ' error' : ''}`} value={formData.date} onChange={setF} />
+                                        <FormInput id="date" name="date" type="date" value={formData.date} onChange={setF} error={errors.date} />
                                     </FormField>
                                     <FormField id="mileage" label="Kilometraje al servicio" required error={errors.mileage}>
-                                        <input id="mileage" name="mileage" type="number" className={`form-control${errors.mileage ? ' error' : ''}`} value={formData.mileage} onChange={setF} placeholder="0" min="0" />
+                                        <FormInput id="mileage" name="mileage" type="number" value={formData.mileage} onChange={setF} placeholder="0" min="0" error={errors.mileage} />
                                     </FormField>
                                     <FormField id="cost" label="Costo (opcional)" error={errors.cost}>
-                                        <input id="cost" name="cost" type="number" step="0.01" className={`form-control${errors.cost ? ' error' : ''}`} value={formData.cost} onChange={setF} placeholder="0.00" min="0" />
+                                        <FormInput id="cost" name="cost" type="number" step="0.01" value={formData.cost} onChange={setF} placeholder="0.00" min="0" error={errors.cost} />
                                     </FormField>
                                     <FormField id="workshop" label="Taller / Proveedor" error={errors.workshop}>
-                                        <input id="workshop" name="workshop" className="form-control" value={formData.workshop} onChange={setF} placeholder="Nombre del taller" />
+                                        <FormInput id="workshop" name="workshop" value={formData.workshop} onChange={setF} placeholder="Nombre del taller" />
                                     </FormField>
                                     <FormField id="invoiceNumber" label="Número de factura" error={errors.invoiceNumber}>
-                                        <input id="invoiceNumber" name="invoiceNumber" className="form-control" value={formData.invoiceNumber} onChange={setF} placeholder="FAC-001" />
+                                        <FormInput id="invoiceNumber" name="invoiceNumber" value={formData.invoiceNumber} onChange={setF} placeholder="FAC-001" />
                                     </FormField>
                                     <FormField id="nextMaintenanceDate" label="Próximo servicio (fecha)" error={errors.nextMaintenanceDate}>
-                                        <input id="nextMaintenanceDate" name="nextMaintenanceDate" type="date" className="form-control" value={formData.nextMaintenanceDate} onChange={setF} />
+                                        <FormInput id="nextMaintenanceDate" name="nextMaintenanceDate" type="date" value={formData.nextMaintenanceDate} onChange={setF} />
                                     </FormField>
                                     <FormField id="nextMaintenanceMileage" label="Próximo servicio (km)" error={errors.nextMaintenanceMileage}>
-                                        <input id="nextMaintenanceMileage" name="nextMaintenanceMileage" type="number" className="form-control" value={formData.nextMaintenanceMileage} onChange={setF} placeholder="0" min="0" />
+                                        <FormInput id="nextMaintenanceMileage" name="nextMaintenanceMileage" type="number" value={formData.nextMaintenanceMileage} onChange={setF} placeholder="0" min="0" />
                                     </FormField>
                                 </div>
                                 <div className="form-grid-2">
                                     <FormField id="description" label="Descripción del trabajo" error={errors.description}>
-                                        <textarea id="description" name="description" className="form-control" value={formData.description} onChange={setF} rows={2} placeholder="Describe el trabajo realizado..." />
+                                        <FormTextarea id="description" name="description" value={formData.description} onChange={setF} rows={2} placeholder="Describe el trabajo realizado..." />
                                     </FormField>
                                     <FormField id="parts" label="Refacciones utilizadas" error={errors.parts}>
-                                        <textarea id="parts" name="parts" className="form-control" value={formData.parts} onChange={setF} rows={2} placeholder="Lista de refacciones..." />
+                                        <FormTextarea id="parts" name="parts" value={formData.parts} onChange={setF} rows={2} placeholder="Lista de refacciones..." />
                                     </FormField>
                                 </div>
                                 <FormField id="observations" label="Observaciones" error={errors.observations}>
-                                    <textarea id="observations" name="observations" className="form-control" value={formData.observations} onChange={setF} rows={2} placeholder="Notas adicionales..." />
+                                    <FormTextarea id="observations" name="observations" value={formData.observations} onChange={setF} rows={2} placeholder="Notas adicionales..." />
                                 </FormField>
-
                                 <div style={{ display: 'flex', gap: 'var(--space-3)', marginTop: 'var(--space-6)', flexWrap: 'wrap' }}>
                                     <button type="submit" disabled={submitting} className="btn btn-action">
-                                        {submitting ? <><div className="spinner" /> Guardando...</> : (editingId ? 'Guardar cambios' : 'Registrar mantenimiento')}
+                                        {submitting ? <><div className="spinner" />Guardando...</> : (editingId ? 'Guardar cambios' : 'Registrar mantenimiento')}
                                     </button>
                                     <button type="button" className="btn btn-secondary" onClick={resetForm}>Cancelar</button>
                                 </div>
@@ -235,45 +239,60 @@ export default function Maintenance() {
                     </div>
                 )}
 
-                {/* Filtros */}
+                {/* ── Filtros ────────────────────────────────────────────── */}
                 <div className="filters-bar">
                     <div className="input-wrapper" style={{ flex: 2 }}>
-                        <input type="search" className="form-control" placeholder="Buscar por tipo, vehículo, taller..." value={search} onChange={e => setSearch(e.target.value)} style={{ paddingLeft: '2.25rem' }} aria-label="Buscar" />
-                        <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', pointerEvents: 'none' }}><Search size={16} /></span>
+                        <input type="search" className="form-control"
+                            placeholder="Buscar por tipo, vehículo, taller..."
+                            value={search} onChange={e => setSearch(e.target.value)}
+                            style={{ paddingLeft: '2.25rem' }} aria-label="Buscar" />
+                        <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', pointerEvents: 'none' }}>
+                            <Search size={16} />
+                        </span>
                     </div>
-                    <select className="form-control" value={filterVehicle} onChange={e => setFilterVehicle(e.target.value)} aria-label="Filtrar por vehículo">
+                    <FormSelect id="filterVehicle" name="filterVehicle" value={filterVehicle} onChange={e => setFilterVehicle(e.target.value)} aria-label="Filtrar por vehículo">
                         <option value="">Todos los vehículos</option>
                         {vehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} — {v.plate}</option>)}
-                    </select>
-                    <select className="form-control" value={filterCategory} onChange={e => setFilterCategory(e.target.value)} aria-label="Filtrar por categoría">
+                    </FormSelect>
+                    <FormSelect id="filterCategory" name="filterCategory" value={filterCategory} onChange={e => setFilterCategory(e.target.value)} aria-label="Filtrar por categoría">
                         <option value="">Todas las categorías</option>
                         {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    <select className="form-control" value={filterStatus} onChange={e => setFilterStatus(e.target.value)} aria-label="Filtrar por estado">
+                    </FormSelect>
+                    <FormSelect id="filterStatus" name="filterStatus" value={filterStatus} onChange={e => setFilterStatus(e.target.value)} aria-label="Filtrar por estado">
                         <option value="">Todos los estados</option>
                         {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-                    </select>
-                    <button className="btn btn-secondary btn-sm" onClick={exportCSV} title="Exportar a CSV" aria-label="Exportar a CSV">
+                    </FormSelect>
+                    <button className="btn btn-secondary btn-sm" onClick={exportCSV} aria-label="Exportar a CSV">
                         <Download size={16} /> CSV
                     </button>
                 </div>
 
-                {/* Total */}
+                {/* Totales */}
                 {filtered.length > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 'var(--space-3)', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
                         <strong>{filtered.length} registro{filtered.length !== 1 ? 's' : ''}</strong>
-                        {totalCosto > 0 && <span style={{ marginLeft: 'var(--space-4)' }}>Total: <strong style={{ color: 'var(--color-text-primary)' }}>{new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0 }).format(totalCosto)}</strong></span>}
+                        {totalCosto > 0 && (
+                            <span style={{ marginLeft: 'var(--space-4)' }}>
+                                Total: <strong style={{ color: 'var(--color-text-primary)' }}>
+                                    {new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0 }).format(totalCosto)}
+                                </strong>
+                            </span>
+                        )}
                     </div>
                 )}
 
-                {/* Listado */}
+                {/* ── Listado ────────────────────────────────────────────── */}
                 {loading ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
                         {[1,2,3].map(i => <div key={i} className="skeleton" style={{ height: 72 }} />)}
                     </div>
                 ) : filtered.length === 0 ? (
                     <div className="card">
-                        <EmptyState icon={Wrench} title={maintenances.length === 0 ? 'Sin mantenimientos registrados' : 'Sin resultados'} description={maintenances.length === 0 ? 'Registra el primer mantenimiento.' : 'Ajusta los filtros para ver más resultados.'} action={maintenances.length === 0 ? () => setShowForm(true) : null} actionLabel="Registrar mantenimiento" />
+                        <EmptyState icon={Wrench}
+                            title={maintenances.length === 0 ? 'Sin mantenimientos registrados' : 'Sin resultados'}
+                            description={maintenances.length === 0 ? 'Registra el primer mantenimiento.' : 'Ajusta los filtros para ver más resultados.'}
+                            action={maintenances.length === 0 ? () => setShowForm(true) : null}
+                            actionLabel="Registrar mantenimiento" />
                     </div>
                 ) : (
                     <div className="table-container">
@@ -282,13 +301,9 @@ export default function Maintenance() {
                             <table className="table">
                                 <thead>
                                     <tr>
-                                        <th>Vehículo</th>
-                                        <th>Tipo / Categoría</th>
-                                        <th>Fecha</th>
-                                        <th>Kilometraje</th>
-                                        <th>Costo</th>
-                                        <th>Estado</th>
-                                        <th>Acciones</th>
+                                        <th>Vehículo</th><th>Tipo / Categoría</th>
+                                        <th>Fecha</th><th>Kilometraje</th>
+                                        <th>Costo</th><th>Estado</th><th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -346,13 +361,9 @@ export default function Maintenance() {
                 )}
 
                 <ConfirmModal
-                    isOpen={!!confirm}
-                    title={confirm?.title}
-                    message={confirm?.message}
-                    confirmText="Eliminar"
-                    confirmVariant="danger"
-                    onConfirm={confirm?.onConfirm}
-                    onCancel={() => setConfirm(null)}
+                    isOpen={!!confirm} title={confirm?.title} message={confirm?.message}
+                    confirmText="Eliminar" confirmVariant="danger"
+                    onConfirm={confirm?.onConfirm} onCancel={() => setConfirm(null)}
                 />
             </main>
         </div>

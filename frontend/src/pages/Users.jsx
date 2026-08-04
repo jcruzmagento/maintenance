@@ -5,25 +5,25 @@ import ConfirmModal from '../components/ui/ConfirmModal';
 import StatusBadge from '../components/ui/StatusBadge';
 import EmptyState from '../components/ui/EmptyState';
 import PageHeader from '../components/layout/PageHeader';
+import { FormField, FormInput, FormSelect } from '../components/ui/FormField';
 import api from '../services/api';
 import { Users, Plus, Edit2, UserX, Search } from 'lucide-react';
 
 const ROLES = ['user', 'admin'];
 const ROLE_LABELS = { user: 'Usuario', admin: 'Administrador' };
-
 const emptyForm = { name: '', email: '', password: '', role: 'user' };
 
 export default function UsersPage() {
     const toast = useToast();
-    const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [showForm, setShowForm] = useState(false);
-    const [editingId, setEditingId] = useState(null);
-    const [formData, setFormData] = useState(emptyForm);
-    const [errors, setErrors] = useState({});
+    const [users, setUsers]           = useState([]);
+    const [loading, setLoading]       = useState(true);
+    const [showForm, setShowForm]     = useState(false);
+    const [editingId, setEditingId]   = useState(null);
+    const [formData, setFormData]     = useState(emptyForm);
+    const [errors, setErrors]         = useState({});
     const [submitting, setSubmitting] = useState(false);
-    const [confirm, setConfirm] = useState(null);
-    const [search, setSearch] = useState('');
+    const [confirm, setConfirm]       = useState(null);
+    const [search, setSearch]         = useState('');
 
     useEffect(() => { fetchUsers(); }, []);
 
@@ -36,9 +36,9 @@ export default function UsersPage() {
 
     const validate = () => {
         const e = {};
-        if (!formData.name.trim()) e.name = 'El nombre es obligatorio.';
+        if (!formData.name.trim())  e.name  = 'El nombre es obligatorio.';
         if (!formData.email.trim()) e.email = 'El correo es obligatorio.';
-        if (!editingId && !formData.password) e.password = 'La contraseña es obligatoria.';
+        if (!editingId && !formData.password)               e.password = 'La contraseña es obligatoria.';
         if (!editingId && formData.password && formData.password.length < 8) e.password = 'Mínimo 8 caracteres.';
         setErrors(e);
         return Object.keys(e).length === 0;
@@ -68,7 +68,9 @@ export default function UsersPage() {
     const handleDeactivate = (u) => {
         setConfirm({
             title: `${u.active ? 'Desactivar' : 'Activar'} usuario`,
-            message: u.active ? `¿Desactivar a "${u.name}"? No podrá iniciar sesión.` : `¿Activar a "${u.name}"?`,
+            message: u.active
+                ? `¿Desactivar a "${u.name}"? No podrá iniciar sesión.`
+                : `¿Activar a "${u.name}"?`,
             confirmText: u.active ? 'Desactivar' : 'Activar',
             confirmVariant: u.active ? 'danger' : 'success',
             onConfirm: async () => {
@@ -96,14 +98,6 @@ export default function UsersPage() {
         return !q || u.name?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q);
     });
 
-    const FormField = ({ id, label, required, error, children }) => (
-        <div className="form-group">
-            <label htmlFor={id} className="form-label">{label}{required && <span className="required"> *</span>}</label>
-            {children}
-            {error && <span className="form-error" role="alert"><span>{error}</span></span>}
-        </div>
-    );
-
     return (
         <div className="app-layout">
             <Navbar />
@@ -126,23 +120,34 @@ export default function UsersPage() {
                             <form onSubmit={handleSubmit} noValidate>
                                 <div className="form-grid-2">
                                     <FormField id="name" label="Nombre completo" required error={errors.name}>
-                                        <input id="name" name="name" className={`form-control${errors.name ? ' error' : ''}`} value={formData.name} onChange={setF} placeholder="Nombre del usuario" />
+                                        <FormInput id="name" name="name" value={formData.name} onChange={setF} placeholder="Nombre del usuario" error={errors.name} />
                                     </FormField>
                                     <FormField id="email" label="Correo electrónico" required error={errors.email}>
-                                        <input id="email" name="email" type="email" className={`form-control${errors.email ? ' error' : ''}`} value={formData.email} onChange={setF} placeholder="correo@ejemplo.com" />
+                                        <FormInput id="email" name="email" type="email" value={formData.email} onChange={setF} placeholder="correo@ejemplo.com" error={errors.email} />
                                     </FormField>
-                                    <FormField id="password" label={editingId ? 'Nueva contraseña (dejar en blanco para no cambiar)' : 'Contraseña'} required={!editingId} error={errors.password}>
-                                        <input id="password" name="password" type="password" className={`form-control${errors.password ? ' error' : ''}`} value={formData.password} onChange={setF} placeholder="Mínimo 8 caracteres" autoComplete="new-password" />
+                                    <FormField
+                                        id="password"
+                                        label={editingId ? 'Nueva contraseña (dejar en blanco para no cambiar)' : 'Contraseña'}
+                                        required={!editingId}
+                                        error={errors.password}
+                                    >
+                                        <FormInput
+                                            id="password" name="password" type="password"
+                                            value={formData.password} onChange={setF}
+                                            placeholder="Mínimo 8 caracteres"
+                                            autoComplete="new-password"
+                                            error={errors.password}
+                                        />
                                     </FormField>
                                     <FormField id="role" label="Rol" required error={errors.role}>
-                                        <select id="role" name="role" className="form-control" value={formData.role} onChange={setF}>
+                                        <FormSelect id="role" name="role" value={formData.role} onChange={setF}>
                                             {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-                                        </select>
+                                        </FormSelect>
                                     </FormField>
                                 </div>
                                 <div style={{ display: 'flex', gap: 'var(--space-3)', marginTop: 'var(--space-5)', flexWrap: 'wrap' }}>
                                     <button type="submit" disabled={submitting} className="btn btn-action">
-                                        {submitting ? <><div className="spinner" /> Guardando...</> : (editingId ? 'Guardar cambios' : 'Crear usuario')}
+                                        {submitting ? <><div className="spinner" />Guardando...</> : (editingId ? 'Guardar cambios' : 'Crear usuario')}
                                     </button>
                                     <button type="button" className="btn btn-secondary" onClick={resetForm}>Cancelar</button>
                                 </div>
@@ -154,32 +159,34 @@ export default function UsersPage() {
                 {/* Búsqueda */}
                 <div className="filters-bar">
                     <div className="input-wrapper" style={{ flex: 1 }}>
-                        <input type="search" className="form-control" placeholder="Buscar por nombre o correo..." value={search} onChange={e => setSearch(e.target.value)} style={{ paddingLeft: '2.25rem' }} aria-label="Buscar usuarios" />
-                        <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', pointerEvents: 'none' }}><Search size={16} /></span>
+                        <input type="search" className="form-control"
+                            placeholder="Buscar por nombre o correo..."
+                            value={search} onChange={e => setSearch(e.target.value)}
+                            style={{ paddingLeft: '2.25rem' }} aria-label="Buscar usuarios" />
+                        <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)', pointerEvents: 'none' }}>
+                            <Search size={16} />
+                        </span>
                     </div>
                 </div>
 
+                {/* Listado */}
                 {loading ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
                         {[1,2,3].map(i => <div key={i} className="skeleton" style={{ height: 72 }} />)}
                     </div>
                 ) : filtered.length === 0 ? (
                     <div className="card">
-                        <EmptyState icon={Users} title="Sin usuarios" description="No se encontraron usuarios." action={() => setShowForm(true)} actionLabel="Agregar usuario" />
+                        <EmptyState icon={Users} title="Sin usuarios" description="No se encontraron usuarios."
+                            action={() => setShowForm(true)} actionLabel="Agregar usuario" />
                     </div>
                 ) : (
                     <div className="table-container">
-                        {/* Desktop */}
                         <div className="table-scroll table-desktop">
                             <table className="table">
                                 <thead>
                                     <tr>
-                                        <th>Nombre</th>
-                                        <th>Correo</th>
-                                        <th>Rol</th>
-                                        <th>Estado</th>
-                                        <th>Vehículos</th>
-                                        <th>Acciones</th>
+                                        <th>Nombre</th><th>Correo</th><th>Rol</th>
+                                        <th>Estado</th><th>Vehículos</th><th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -203,7 +210,6 @@ export default function UsersPage() {
                                 </tbody>
                             </table>
                         </div>
-                        {/* Mobile */}
                         <div className="table-cards">
                             {filtered.map(u => (
                                 <div key={u.id} className="table-card">
@@ -231,13 +237,10 @@ export default function UsersPage() {
                 )}
 
                 <ConfirmModal
-                    isOpen={!!confirm}
-                    title={confirm?.title}
-                    message={confirm?.message}
+                    isOpen={!!confirm} title={confirm?.title} message={confirm?.message}
                     confirmText={confirm?.confirmText || 'Confirmar'}
                     confirmVariant={confirm?.confirmVariant || 'danger'}
-                    onConfirm={confirm?.onConfirm}
-                    onCancel={() => setConfirm(null)}
+                    onConfirm={confirm?.onConfirm} onCancel={() => setConfirm(null)}
                 />
             </main>
         </div>
