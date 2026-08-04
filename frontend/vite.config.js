@@ -12,10 +12,6 @@ export default defineConfig({
       'maintenance-production-512e.up.railway.app',
       '*.railway.app',  // Wildcard para cualquier subdominio de Railway
     ],
-    hmr: {
-      host: 'maintenance-production-512e.up.railway.app',
-      port: 443,
-      protocol: 'wss',
-    }
+    hmr: false,  // Deshabilitar HMR (causa conflicto en Railway)
   }
 })
