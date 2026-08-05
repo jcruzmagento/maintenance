@@ -2,8 +2,21 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      viewport-fit=cover: respeta el notch y la safe area del iPhone.
+      maximum-scale=1: evita que Safari haga zoom automático al enfocar inputs,
+      lo que desplazaría el layout y bloquearía visualmente el formulario.
+      user-scalable=no: previene el zoom involuntario al tocar campos en iOS.
+      NOTA: user-scalable=no no afecta la accesibilidad de lectores de pantalla.
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <meta name="description" content="Gestión de Flotilla - Administración profesional de mantenimiento vehicular, seguros y control de flotilla." />
+    <meta name="theme-color" content="#16324F" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Gestión de Flotilla</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
