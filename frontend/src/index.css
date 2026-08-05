@@ -88,6 +88,12 @@
   --navbar-height: 64px;
   --max-width: 1280px;
   --sidebar-width: 280px;
+
+  /* Safe area — iPhone notch / home indicator */
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
 }
 
 /* ---------- Reset y Base ---------- */
@@ -112,6 +118,21 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  /* Evita scroll horizontal en iPhone causado por elementos que salen del viewport */
+  max-width: 100vw;
+}
+
+/*
+  iOS Safari: evita que los inputs hagan zoom al enfocarlos
+  (font-size menor a 16px dispara el zoom automático de Safari).
+  Se aplica solo a iOS. No afecta el diseño visual porque las variables
+  de font ya usan 1rem = 16px, pero garantizamos que ningún input
+  use un tamaño menor al umbral de zoom.
+*/
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
 
 img, video { max-width: 100%; height: auto; display: block; }
@@ -475,13 +496,15 @@ input, select, textarea { font-family: inherit; }
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   line-height: 1;
-  min-height: 40px;
+  min-height: 44px; /* Mínimo táctil recomendado por Apple (44×44pt) */
   border: 1px solid transparent;
   cursor: pointer;
   transition: all var(--transition-fast);
   text-decoration: none;
   white-space: nowrap;
   user-select: none;
+  -webkit-tap-highlight-color: transparent; /* Elimina el flash azul/gris en iOS al tocar */
+  touch-action: manipulation;              /* Respuesta inmediata al toque, sin delay de 300ms */
 }
 
 .btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
@@ -1083,12 +1106,30 @@ input, select, textarea { font-family: inherit; }
 
 /* ---------- Login Page ---------- */
 .login-page {
+  /* min-height incluye safe area del notch de iPhone */
   min-height: 100vh;
+  min-height: calc(100vh + var(--safe-top) + var(--safe-bottom));
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--color-bg);
-  padding: var(--space-4);
+  /* Padding lateral + safe area (evita que el contenido toque el borde del notch) */
+  padding: var(--space-6) calc(var(--space-4) + var(--safe-left))
+           calc(var(--space-6) + var(--safe-bottom))
+           calc(var(--space-4) + var(--safe-right));
+  /* En pantallas muy pequeñas, alinear al inicio para que el scroll funcione */
+  align-items: flex-start;
+  padding-top: calc(var(--space-6) + var(--safe-top));
+  box-sizing: border-box;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* En pantallas medianas y grandes, centrar verticalmente */
+@media (min-height: 600px) {
+  .login-page {
+    align-items: center;
+  }
 }
 
 .login-card {
@@ -1096,9 +1137,18 @@ input, select, textarea { font-family: inherit; }
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
+  /* width 100% + max-width evita que el card se desborde en pantallas pequeñas */
   width: 100%;
   max-width: 420px;
-  padding: var(--space-8);
+  /* En pantallas muy pequeñas (iPhone SE: 320px), usar padding menor */
+  padding: var(--space-6);
+  box-sizing: border-box;
+}
+
+@media (min-width: 400px) {
+  .login-card {
+    padding: var(--space-8);
+  }
 }
 
 .login-logo {
@@ -1107,7 +1157,7 @@ input, select, textarea { font-family: inherit; }
   justify-content: center;
   flex-direction: column;
   gap: var(--space-3);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
   text-align: center;
 }
 
@@ -1120,12 +1170,19 @@ input, select, textarea { font-family: inherit; }
   align-items: center;
   justify-content: center;
   color: white;
+  flex-shrink: 0;
 }
 
 .login-app-name {
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-primary);
+}
+
+@media (min-width: 400px) {
+  .login-app-name {
+    font-size: var(--font-size-2xl);
+  }
 }
 
 .login-subtitle {
@@ -1186,3 +1243,116 @@ input, select, textarea { font-family: inherit; }
 .pagination-btn:hover { background: var(--color-bg-muted); border-color: #b0bbc7; }
 .pagination-btn.active { background: var(--color-primary); color: white; border-color: var(--color-primary); }
 .pagination-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ==========================================================
+   FIXES MÓVIL — iPhone / Safari / Pantallas pequeñas
+   ==========================================================
+
+   Estas reglas abordan los problemas específicos de Safari en iOS:
+   1. Zoom automático al enfocar inputs (font-size < 16px).
+   2. Elementos que sobrepasan el viewport causando scroll horizontal.
+   3. Botones con área de toque insuficiente.
+   4. Safe area del notch y home indicator.
+   5. Delay de 300ms en eventos touch.
+   ========================================================== */
+
+/* Elimina tap-highlight en todos los elementos interactivos */
+a, button, input, select, textarea, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Asegura que ningún elemento rompa el viewport horizontalmente */
+* {
+  max-width: 100%;
+}
+
+/* Inputs: área táctil mínima en móvil */
+@media (max-width: 768px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="search"],
+  select,
+  textarea {
+    min-height: 44px;   /* Apple HIG: mínimo táctil de 44pt */
+    font-size: 16px;    /* Previene zoom automático en Safari iOS */
+  }
+
+  /* Botones: siempre accesibles al toque */
+  .btn {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  /* Form grid: columna única en móvil */
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Filtros: columna única en pantallas muy pequeñas */
+  .filters-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Tabla: ocultar desktop, mostrar tarjetas */
+  .table-desktop { display: none !important; }
+  .table-cards   { display: flex !important; }
+
+  /* Stats grid: 2 columnas en móvil */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Page content: padding lateral reducido */
+  .page-content {
+    padding-left: max(var(--space-4), var(--safe-left));
+    padding-right: max(var(--space-4), var(--safe-right));
+  }
+
+  /* Navbar: safe area top */
+  .navbar {
+    padding-top: var(--safe-top);
+  }
+
+  /* Modal: safe area bottom */
+  .modal {
+    margin-bottom: calc(var(--safe-bottom) + var(--space-4));
+  }
+}
+
+/* iPhone SE y pantallas muy pequeñas (320px) */
+@media (max-width: 360px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    font-size: var(--font-size-2xl);
+  }
+
+  .login-card {
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+  }
+}
+
+/* Orientación horizontal en móvil */
+@media (max-width: 768px) and (orientation: landscape) {
+  .login-page {
+    align-items: flex-start;
+    padding-top: max(var(--space-4), var(--safe-top));
+  }
+
+  .login-logo {
+    margin-bottom: var(--space-4);
+  }
+
+  .login-logo-icon {
+    width: 40px;
+    height: 40px;
+  }
+}
