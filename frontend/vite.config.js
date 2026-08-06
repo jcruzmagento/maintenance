@@ -16,6 +16,13 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',  // Escuchar en todas las interfaces (LAN y Railway)
     port: 5173,
+    allowedHosts: [
+      'localhost',
+      '127.0.0.1',
+      'mantenimientos.local',
+      'maintenance-production-512e.up.railway.app',
+      '.railway.app',  // Wildcard para subdominios de Railway
+    ],
     proxy: {
       '/api': {
         target: 'http://localhost:3001',
