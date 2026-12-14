@@ -1,4 +1,7 @@
 import express from "express";
+import path from "path";
+import fs from "fs";
+import { fileURLToPath } from "url";
 import cors from "cors";
 import authRoutes from "./routes/auth.js";
 import vehicleRoutes from "./routes/vehicles.js";
@@ -16,7 +19,12 @@ app.use("/api/maintenance", maintenanceRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
-app.get("/", (req, res) => {
+const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../frontend/dist");
+const hasFrontend = fs.existsSync(path.join(distDir, "index.html"));
+
+if (hasFrontend) {
+    app.use(express.static(distDir));
+} else app.get("/", (req, res) => {
     res.json({
         message: "Gestión de Flotilla API",
         version: "2.0.0",
@@ -29,5 +37,12 @@ app.get("/", (req, res) => {
         },
     });
 });
+
+if (hasFrontend) {
+    // SPA fallback: cualquier ruta que no sea /api devuelve index.html
+    app.get(/^\/(?!api\/).*/, (req, res) => {
+        res.sendFile(path.join(distDir, "index.html"));
+    });
+}
 
 export default app;
