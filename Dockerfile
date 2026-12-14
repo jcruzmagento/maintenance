@@ -13,7 +13,11 @@ RUN cd frontend && npm install && cd ..
 RUN if [ -f migrate.sh ]; then chmod +x migrate.sh; fi
 RUN if [ -f start.sh ]; then chmod +x start.sh; fi
 
+# Compilar el frontend; el backend lo sirve junto con /api en un solo puerto
+RUN cd frontend && npm run build
+
+ENV NODE_ENV=production
+ENV PORT=80
 EXPOSE 80
 
-# Ejecutar: primero backend, luego frontend
-CMD ["sh", "-c", "cd backend && npm run dev & sleep 2 && cd /app/frontend && npm run dev"]
+CMD ["npm", "--prefix", "backend", "start"]
